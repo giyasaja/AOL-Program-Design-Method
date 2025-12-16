@@ -1,0 +1,185 @@
+/* ==== GLOBAL === */
+body, html {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+font-family: "Rounded Mplus 1c", Helvetica, sans-serif;
+}
+
+
+.skin-page {
+    width: 100%;
+    min-height: 100vh;
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.glass-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(44, 45, 44, 0.80);
+  backdrop-filter: blur(0.2px);
+  -webkit-backdrop-filter: blur(25px);
+  border: 1px solid #000;
+  box-sizing: border-box;
+  z-index: 0; 
+}
+
+.title-main,
+.panel,
+.exit-btn {
+  position: relative;
+  z-index: 1;
+}
+
+/* ==== BACKGROUND ==== */
+.background {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+}
+
+
+/* ==== PANEL ==== */
+.panel {
+  margin-top: 40px;
+  width: 900px;
+  border-radius: 80px;
+  background: rgba(5, 70, 52, 0.65); /* transparan hijau tua */
+  border: 6px solid #007d5a;
+  backdrop-filter: blur(25px);        /* efek kaca */
+  -webkit-backdrop-filter: blur(25px);
+  box-shadow: 0px 0px 150px -25px #44c863, inset 0px 0px 45px 6px #1e1e1e;
+  padding: 40px 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ==== TITLE ==== */
+.title-main {
+  font-size: 48px;
+  font-weight: 800; /* ExtraBold */
+  color: #fed600;
+  text-align: center;
+  margin-bottom: 30px;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+}
+
+
+.title-box h1 {
+    font-size: 38px;
+    font-weight: 700; /* Bold */
+    color: #fafbce;
+    font-family: "Rounded Mplus 1c-ExtraBold", sans-serif;
+    margin: 0;
+}
+/* ==== CHARACTER CARDS ==== */
+.card-container {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+}
+
+.card {
+    width: 330px;
+    background: #007d5a;
+    border-radius: 40px;
+    border: 8px solid #fed600;
+    padding: 25px 20px;
+    text-align: center;
+}
+
+.card h2 {
+    color: #fafbce;
+    font-size: 30px;
+    font-weight: 800; /* ExtraBold */
+    margin-bottom: 20px;
+}
+
+/* Gambar dalam lingkaran */
+.img-circle {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  overflow: hidden;
+  margin: 0 auto 15px auto;
+  border: 3px solid #fed600;
+}
+
+.img-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Tombol PILIH */
+.pick {
+  width: 80%;
+  padding: 10px 0;
+  border-radius: 25px;
+  border: none;
+  font-size: 18px;
+  font-weight: 800; /* ExtraBold */
+  color: #fafbce;
+  cursor: pointer;
+  background: linear-gradient(90deg, #d9b700, #939800);
+  transition: 0.2s;
+}
+
+.pick:hover {
+  transform: scale(1.05);
+  background: linear-gradient(90deg, #ffd700, #c7c000);
+}
+
+.pick:active {
+  transform: scale(0.95);
+}
+
+
+
+/* Hint apply */
+.hint {
+    margin-top: 20px;
+    color: #d9d9d9;
+    font-size: 14px;
+    font-weight: 500; /* Medium */
+    font-family: inherit;
+
+}
+
+/* ==== EXIT BUTTON ==== */
+.exit-btn {
+  margin-top: 40px;
+  padding: 14px 70px;
+  border-radius: 40px;
+  background: linear-gradient(90deg, #d90000, #ff4d00);
+  border: none;
+  font-size: 28px;
+  font-weight: 800; /* ExtraBold */
+  color: #fff8c8;
+  cursor: pointer;
+  transition: 0.2s;
+  font-family: "Rounded Mplus 1c", Helvetica, sans-serif;
+}
+
+/* Efek hover sama seperti tombol PILIH */
+.exit-btn:hover {
+  transform: scale(1.05);
+  background: linear-gradient(90deg, #ff4d00, #ff7700);
+  box-shadow: 0 0 20px rgba(255, 80, 0, 0.7); /* glow merah-oranye */
+}
+
+
+.exit-btn:active {
+  transform: scale(0.95);
+}
+

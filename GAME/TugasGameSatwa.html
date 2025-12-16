@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Satwa Nusantara: Petualangan Satwa Lokal</title>
+    <style>
+        
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a4d2e; 
+            color: white;
+            user-select: none;
+        }
+
+        
+        .screen {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-size: cover;
+            background-position: center;
+            transition: opacity 0.5s;
+        }
+
+        
+        .hidden {
+            display: none !important;
+            opacity: 0;
+        }
+
+        
+        
+        
+        .bg-nature {
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), 
+                        url('https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?q=80&w=2074&auto=format&fit=crop'); 
+            background-size: cover;
+        }
+
+        
+        .card-panel {
+            background: rgba(0, 50, 20, 0.85); 
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            border: 2px solid #4caf50;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        h1 { color: #ffeb3b; text-transform: uppercase; margin-bottom: 10px; text-shadow: 2px 2px 4px #000; }
+        h2 { margin-top: 0; color: #fff; }
+        p { line-height: 1.6; color: #ddd; }
+
+        
+        input[type="text"], textarea {
+            width: 80%;
+            padding: 12px;
+            border-radius: 20px;
+            border: none;
+            margin: 15px 0;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #ff9800, #ffeb3b);
+            border: none;
+            padding: 12px 40px;
+            border-radius: 25px;
+            color: #1a4d2e;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #ffeb3b;
+        }
+
+        .btn-secondary {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        
+        .skin-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .skin-card {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid #fff;
+            border-radius: 15px;
+            padding: 15px;
+            width: 150px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .skin-card:hover, .skin-card.selected {
+            background: rgba(255, 235, 59, 0.2);
+            border-color: #ffeb3b;
+            transform: translateY(-5px);
+        }
+        .skin-icon { font-size: 50px; display: block; margin-bottom: 10px; }
+
+       
+        .info-layout {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            text-align: left;
+        }
+        .info-img {
+            width: 150px; height: 150px;
+            background: #333;
+            border-radius: 50%;
+            border: 4px solid #ffeb3b;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 60px;
+        }
+
+        
+        #game-ui {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none; 
+        }
+        .hud-top {
+            position: absolute;
+            top: 20px; left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 230, 0.9);
+            color: #333;
+            padding: 10px 30px;
+            border-radius: 30px;
+            display: flex;
+            gap: 30px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .hud-item span { display: block; font-size: 12px; color: #666; }
+        .hud-value { font-size: 20px; color: #000; }
+        
+        .hud-bottom {
+            position: absolute;
+            bottom: 20px; left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            pointer-events: auto; 
+        }
+
+        
+        canvas {
+            display: block;
+            background: #ccc; 
+        }
+    </style>
+</head>
+<body>
+
+    <div id="screen-login" class="screen bg-nature">
+        <div class="card-panel">
+            <h1>SATWA NUSANTARA</h1>
+            <p>Petualang Satwa Lokal Indonesia</p>
+            <br>
+            <p>Masukkan Nama Kamu</p>
+            <input type="text" id="inputName" placeholder="Nama Petualang">
+            <br>
+            <button class="btn-primary" onclick="gotoSelection()">Start Game</button>
+            <br><br>
+            <small style="color:#81c784">💡 Tahukah kamu? Komodo adalah kadal terbesar di dunia!</small>
+        </div>
+    </div>
+
+    <div id="screen-selection" class="screen bg-nature hidden">
+        <div class="card-panel">
+            <button class="btn-secondary" style="position: absolute; top:20px; left:20px;" onclick="gotoLogin()">← Kembali</button>
+            <h2>Pilih Karaktermu!</h2>
+            
+            <div class="skin-container">
+                <div class="skin-card" onclick="selectSkin('komodo')">
+                    <span class="skin-icon">🦎</span>
+                    <h3>KOMODO</h3>
+                    <small>Nusa Tenggara Timur</small>
+                </div>
+                
+                <div class="skin-card" onclick="selectSkin('orangutan')">
+                    <span class="skin-icon">🦧</span>
+                    <h3>ORANGUTAN</h3>
+                    <small>Kalimantan</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-info" class="screen bg-nature hidden">
+        <div class="card-panel" style="max-width: 700px;">
+            <button class="btn-secondary" style="position:absolute; top:20px; left:20px;" onclick="gotoSelection()">← Kembali</button>
+            
+            <div class="info-layout">
+                <div class="info-left">
+                    <div class="info-img" id="info-icon">🦎</div>
+                    <h2 id="info-title" style="text-align:center; margin-top:10px;">KOMODO</h2>
+                </div>
+                <div class="info-right">
+                    <p><strong>📍 Asal-Usul:</strong> <span id="info-origin">...</span></p>
+                    <p><strong>🏠 Habitat:</strong> <span id="info-habitat">...</span></p>
+                    <p><strong>⭐ Fakta Unik:</strong> <span id="info-fact">...</span></p>
+                </div>
+            </div>
+            <br>
+            <button class="btn-primary" onclick="startGame()">MAIN SEKARANG</button>
+        </div>
+    </div>
+
+    <div id="screen-game" class="screen hidden" style="background: #000;">
+        <canvas id="gameCanvas"></canvas>
+        
+        <div id="game-ui">
+            <div class="hud-top">
+                <div class="hud-item">
+                    <span>Skor</span>
+                    <div class="hud-value" id="scoreVal">0</div>
+                </div>
+                <div class="hud-item">
+                    <span>Panjang</span>
+                    <div class="hud-value" id="lengthVal">0</div>
+                </div>
+                <div class="hud-item">
+                    <span>Waktu</span>
+                    <div class="hud-value" id="timeVal">00:00</div>
+                </div>
+            </div>
+
+            <div class="hud-bottom">
+                <button class="btn-secondary" style="background:#0288d1" onclick="togglePause()">⏸ Pause</button>
+                <button class="btn-secondary" style="background:#fbc02d; color:#000;" onclick="gotoFeedback()">📝 Report</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-feedback" class="screen bg-nature hidden">
+        <div class="card-panel">
+            <h2>Berikan Feedback Kamu!</h2>
+            <textarea rows="5" placeholder="Tuliskan laporan bug atau saran kamu di sini..."></textarea>
+            <br>
+            <button class="btn-primary" onclick="submitFeedback()">Kirim</button>
+            <button class="btn-secondary" onclick="resumeGame()">Batal</button>
+        </div>
+    </div>
+
+    <div id="screen-gameover" class="screen bg-nature hidden">
+        <div class="card-panel">
+            <h1 style="color:#ff5252">GAME SELESAI!</h1>
+            <h3>Hasil Petualangan Kamu</h3>
+            
+            <div style="display:flex; justify-content:center; gap:20px; margin:20px 0;">
+                <div class="skin-card" style="cursor:default; border-color:#4caf50;">
+                    <span class="skin-icon" id="final-icon">🦎</span>
+                    <h3 id="final-char">KOMODO</h3>
+                </div>
+                <div style="text-align:left;">
+                    <p>🍎 Makanan: <strong id="final-food">0</strong></p>
+                    <p>📏 Panjang: <strong id="final-len">0</strong></p>
+                    <p>🏆 Total Skor: <strong id="final-score" style="font-size:24px; color:#ffeb3b">0</strong></p>
+                </div>
+            </div>
+
+            <button class="btn-primary" onclick="startGame()">MAIN LAGI</button>
+            <button class="btn-secondary" onclick="gotoLogin()">Keluar</button>
+        </div>
+    </div>
+
+    <script>
+        
+        const screens = {
+            login: document.getElementById('screen-login'),
+            selection: document.getElementById('screen-selection'),
+            info: document.getElementById('screen-info'),
+            game: document.getElementById('screen-game'),
+            feedback: document.getElementById('screen-feedback'),
+            gameover: document.getElementById('screen-gameover')
+        };
+
+        let playerName = "";
+        let selectedSkin = "komodo"; 
+
+        function showScreen(screenName) {
+            
+            for (let key in screens) {
+                screens[key].classList.add('hidden');
+            }
+            
+            screens[screenName].classList.remove('hidden');
+        }
+
+        function gotoLogin() { showScreen('login'); gameRunning = false; }
+        
+        function gotoSelection() {
+            playerName = document.getElementById('inputName').value || "Petualang";
+            showScreen('selection');
+        }
+
+        function selectSkin(skin) {
+            selectedSkin = skin;
+            updateInfoPage();
+            showScreen('info');
+        }
+
+        function gotoInfo() { showScreen('info'); }
+        
+        function gotoFeedback() { 
+            gameRunning = false; 
+            showScreen('feedback'); 
+        }
+
+        function resumeGame() {
+            showScreen('game');
+            gameRunning = true;
+            loop();
+        }
+
+        function submitFeedback() {
+            alert("Terima kasih! Feedback kamu telah terkirim.");
+            resumeGame();
+        }
+
+        
+        const charData = {
+            komodo: {
+                title: "KOMODO", icon: "🦎",
+                origin: "Nusa Tenggara Timur (Pulau Komodo, Rinca, Flores)",
+                habitat: "Padang rumput kering savana dan hutan terbuka.",
+                fact: "Kadal terbesar di dunia! Air liurnya mengandung banyak bakteri berbahaya."
+            },
+            orangutan: {
+                title: "ORANGUTAN", icon: "🦧",
+                origin: "Pulau Kalimantan dan Sumatera",
+                habitat: "Hutan hujan tropis yang lebat (Arboreal).",
+                fact: "Sangat cerdas, bisa menggunakan alat, dan DNA-nya 97% mirip manusia."
+            }
+        };
+
+        function updateInfoPage() {
+            const data = charData[selectedSkin];
+            document.getElementById('info-icon').innerText = data.icon;
+            document.getElementById('info-title').innerText = data.title;
+            document.getElementById('info-origin').innerText = data.origin;
+            document.getElementById('info-habitat').innerText = data.habitat;
+            document.getElementById('info-fact').innerText = data.fact;
+        }
+
+        
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        
+        const scoreEl = document.getElementById('scoreVal');
+        const lenEl = document.getElementById('lengthVal');
+        const timeEl = document.getElementById('timeVal');
+
+        let width, height;
+        let gameRunning = false;
+        let score = 0;
+        let frame = 0;
+        let startTime;
+        let animationId;
+
+        
+        let vx, vy; 
+        const speed = 3;
+        let segments = [];
+        let food = {};
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+       
+        window.addEventListener('keydown', e => {
+            if (!gameRunning) return;
+            switch(e.code) {
+                case 'ArrowUp': case 'KeyW': if(vy===0){vx=0; vy=-speed;} break;
+                case 'ArrowDown': case 'KeyS': if(vy===0){vx=0; vy=speed;} break;
+                case 'ArrowLeft': case 'KeyA': if(vx===0){vx=-speed; vy=0;} break;
+                case 'ArrowRight': case 'KeyD': if(vx===0){vx=speed; vy=0;} break;
+                case 'Space': togglePause(); break;
+            }
+        });
+
+        function startGame() {
+            showScreen('game');
+            canvas.focus();
+            
+           
+            segments = [];
+            for(let i=0; i<20; i++) segments.push({x: width/2 - i*10, y: height/2, angle:0});
+            vx = speed; vy = 0;
+            score = 0; frame = 0;
+            startTime = Date.now();
+            
+            spawnFood();
+            gameRunning = true;
+            updateHUD();
+            loop();
+        }
+
+        function togglePause() {
+            gameRunning = !gameRunning;
+            if (gameRunning) loop();
+        }
+
+        function spawnFood() {
+            food.x = 50 + Math.random() * (width - 100);
+            food.y = 50 + Math.random() * (height - 100);
+        }
+
+        function updateHUD() {
+            scoreEl.innerText = score;
+            lenEl.innerText = segments.length;
+            
+           
+            let elapsed = Math.floor((Date.now() - startTime)/1000);
+            let m = Math.floor(elapsed / 60).toString().padStart(2,'0');
+            let s = (elapsed % 60).toString().padStart(2,'0');
+            timeEl.innerText = `${m}:${s}`;
+        }
+
+        
+        function loop() {
+            if (!gameRunning) return;
+
+            
+            frame++;
+            updateHUD();
+
+            let head = segments[0];
+            head.x += vx; head.y += vy;
+            head.angle = Math.atan2(vy, vx);
+
+            
+            for(let i=1; i<segments.length; i++){
+                let curr = segments[i], prev = segments[i-1];
+                let dx = prev.x - curr.x, dy = prev.y - curr.y;
+                let angle = Math.atan2(dy, dx);
+                curr.x = prev.x - Math.cos(angle)*10;
+                curr.y = prev.y - Math.sin(angle)*10;
+                curr.angle = angle;
+            }
+
+            
+            if(head.x<0 || head.x>width || head.y<0 || head.y>height) return endGame();
+
+            
+            if(Math.hypot(head.x-food.x, head.y-food.y) < 30) {
+                score += 10;
+                for(let k=0; k<3; k++) segments.push({...segments[segments.length-1]});
+                spawnFood();
+            }
+
+            
+            ctx.fillStyle = "#e0f2f1"; 
+            ctx.fillRect(0,0,width,height);
+
+            
+            ctx.save();
+            ctx.translate(food.x, food.y);
+            let pulse = Math.sin(frame/10)*3;
+            ctx.fillStyle = selectedSkin === 'komodo' ? "#d32f2f" : "#43a047"; 
+            ctx.beginPath(); ctx.arc(0,0, 10+pulse, 0, Math.PI*2); ctx.fill();
+            ctx.restore();
+
+           
+            if(selectedSkin === 'komodo') drawKomodo();
+            else drawOrangutan();
+
+            animationId = requestAnimationFrame(loop);
+        }
+
+        function drawKomodo() {
+            ctx.strokeStyle = "#212121";
+            ctx.lineCap = "round";
+            
+            for(let i=segments.length-1; i>=0; i--){
+                let s = segments[i];
+                
+                let perp = s.angle + Math.PI/2;
+                let width = (i<5)? 15+i : (i<15)? 30 : Math.max(5, 30-(i-15));
+                let x1 = s.x + Math.cos(perp)*width/2;
+                let y1 = s.y + Math.sin(perp)*width/2;
+                let x2 = s.x - Math.cos(perp)*width/2;
+                let y2 = s.y - Math.sin(perp)*width/2;
+                
+                ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.lineWidth=2; ctx.stroke();
+                
+                
+                ctx.beginPath(); ctx.arc(s.x, s.y, 4, 0, Math.PI*2); ctx.fillStyle="#000"; ctx.fill();
+            }
+            
+            let h = segments[0];
+            ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(h.angle);
+            ctx.fillStyle = "#000";
+            ctx.beginPath(); ctx.ellipse(10,0, 15, 10, 0, 0, Math.PI*2); ctx.fill();
+            
+            ctx.strokeStyle = "red"; ctx.lineWidth=2;
+            ctx.beginPath(); ctx.moveTo(20,0); ctx.lineTo(35,0); ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawOrangutan() {
+            
+            ctx.strokeStyle = "#558b2f"; ctx.lineWidth=5;
+            ctx.beginPath();
+            ctx.moveTo(segments[0].x, segments[0].y);
+            for(let i=1; i<segments.length; i++) ctx.lineTo(segments[i].x, segments[i].y);
+            ctx.stroke();
+
+           
+            let h = segments[0];
+            ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(h.angle);
+            
+           
+            let reach = Math.sin(frame/5) * 10;
+            ctx.strokeStyle = "#e65100"; ctx.lineWidth=8;
+            ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(20+reach, -15); ctx.stroke(); // Left
+            ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(20-reach, 15); ctx.stroke(); // Right
+
+            
+            ctx.fillStyle = "#e65100";
+            ctx.beginPath(); ctx.arc(0,0, 15, 0, Math.PI*2); ctx.fill();
+            
+            ctx.fillStyle = "#ffe0b2";
+            ctx.beginPath(); ctx.arc(5,0, 10, 0, Math.PI*2); ctx.fill();
+            ctx.restore();
+        }
+
+        function endGame() {
+            gameRunning = false;
+            
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('final-len').innerText = segments.length;
+            document.getElementById('final-food').innerText = Math.floor(score/10);
+            
+            const data = charData[selectedSkin];
+            document.getElementById('final-char').innerText = data.title;
+            document.getElementById('final-icon').innerText = data.icon;
+
+            showScreen('gameover');
+        }
+
+        
+        gotoLogin();
+    </script>
+</body>
+</html>
